@@ -353,7 +353,7 @@ export default function AiRoiArticlePage() {
           <InsightSidebar
             cta={{
               title: "AI ROI calculator",
-              body: "Payback, three-year value and whether one use case is ready to scale. Results emailed to you.",
+              body: "Payback in months and whether one use case is ready to scale, free with no form. Then test it at half and one and a half times the adoption you planned.",
               href: "/insights/ai-roi-calculator",
               label: "Open the calculator",
             }}
