@@ -71,6 +71,26 @@ export function formatSlotDisplay(date: Date, tz: string): string {
   }).format(date);
 }
 
+/**
+ * The date of a slot, e.g. "Thursday 10 December 2026", in a given time
+ * zone. The booking emails and the /meet confirmation used to show only the
+ * time; added 2 December 2026. The visitor's date and the IST date can
+ * differ, so each display carries its own.
+ */
+export function formatSlotDate(date: Date, tz: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: tz,
+  }).format(date);
+}
+
+export function formatSlotDateIST(date: Date): string {
+  return formatSlotDate(date, BOOKING_TZ);
+}
+
 // Format a Date for display in IST
 export function formatSlotIST(date: Date): string {
   return (

@@ -118,8 +118,8 @@ export async function sendBookingConfirmation(params: BookingEmailParams) {
         <p>Hi ${esc(firstName)},</p>
         <p>${openingLine}</p>
         <div style="background:#f8fafc;border-radius:8px;padding:20px;margin:24px 0;border-left:4px solid #4f46e5;">
-          <p style="margin:0 0 10px"><strong>Your local time:</strong><br>${localDisplay} (${visitorTz})</p>
-          <p style="margin:0"><strong>IST:</strong><br>${istDisplay}</p>
+          <p style="margin:0 0 10px"><strong>Your local date and time:</strong><br>${localDisplay} (${visitorTz})</p>
+          <p style="margin:0"><strong>Date and time in IST:</strong><br>${istDisplay}</p>
         </div>
         <p>A Google Meet link and calendar invitation have been sent to your calendar separately.</p>
 ${isDirect ? "" : agendaBlock}
@@ -146,7 +146,7 @@ ${isDirect ? "" : agendaBlock}
         <table style="border-collapse:collapse;width:100%;max-width:400px;">
           <tr><td style="padding:6px 12px 6px 0;color:#64748b;">Name</td><td style="padding:6px 0;font-weight:600;">${esc(firstName)} ${esc(surname)}</td></tr>
           <tr><td style="padding:6px 12px 6px 0;color:#64748b;">Email</td><td style="padding:6px 0;">${esc(email)}</td></tr>
-          <tr><td style="padding:6px 12px 6px 0;color:#64748b;">Time (IST)</td><td style="padding:6px 0;font-weight:600;">${istDisplay}</td></tr>
+          <tr><td style="padding:6px 12px 6px 0;color:#64748b;">Date and time (IST)</td><td style="padding:6px 0;font-weight:600;">${istDisplay}</td></tr>
           <tr><td style="padding:6px 12px 6px 0;color:#64748b;">Their timezone</td><td style="padding:6px 0;">${localDisplay} (${visitorTz})</td></tr>
           <tr><td style="padding:6px 12px 6px 0;color:#64748b;">Duration</td><td style="padding:6px 0;">${durationMins} minutes</td></tr>
           ${row("Subject", subject)}

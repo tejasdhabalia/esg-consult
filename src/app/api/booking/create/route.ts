@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCalendarClient, CALENDAR_ID } from "@/lib/google-calendar";
-import { formatSlotDisplay, formatSlotIST } from "@/lib/booking-slots";
+import { formatSlotDate, formatSlotDateIST, formatSlotDisplay, formatSlotIST } from "@/lib/booking-slots";
 import { sendBookingConfirmation } from "@/lib/booking-email";
 import { validateBusinessEmail, normalizeEmail } from "@/lib/businessEmail";
 import { verifyRecaptchaToken } from "@/lib/recaptcha-server";
@@ -111,8 +111,9 @@ export async function POST(req: Request) {
 
     const localStart = formatSlotDisplay(slotStart, visitorTz);
     const localEnd = formatSlotDisplay(slotEnd, visitorTz);
-    const localDisplay = `${localStart} - ${localEnd}`;
-    const istDisplay = `${formatSlotIST(slotStart)} - ${formatSlotIST(slotEnd)}`;
+    // Date first, then the time range, in each time zone.
+    const localDisplay = `${formatSlotDate(slotStart, visitorTz)}, ${localStart} - ${localEnd}`;
+    const istDisplay = `${formatSlotDateIST(slotStart)}, ${formatSlotIST(slotStart)} - ${formatSlotIST(slotEnd)}`;
 
     const attendeeName = `${firstName} ${surname}`;
 
