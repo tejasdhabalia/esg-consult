@@ -7,8 +7,7 @@ export type InsightResourceKey =
   | "steering_committee_charter"
   | "esg_tender_question_bank"
   | "ai_use_case_register"
-  | "nist_ai_rmf_profile"
-  | "erp_demo_scorecard";
+  | "nist_ai_rmf_profile";
 
 export type InsightResource = {
   key: InsightResourceKey;
@@ -147,25 +146,5 @@ export const insightResources: Record<InsightResourceKey, InsightResource> = {
     notifySubject: "New lead: NIST AI RMF starter profile",
     emailLinks: AI_EMAIL_LINKS,
     emailUseLine: "Use it as a working document with your technology, risk, legal and functional teams.",
-  },
-  // Brief 7 follow-up, agreed with Tejas 22 November 2026: the scorecard
-  // template from the SEO project, offered behind the standard form.
-  erp_demo_scorecard: {
-    key: "erp_demo_scorecard",
-    title: "ERP demo scorecard template",
-    shortLabel: "template",
-    description:
-      "The ERP demo scorecard as an Excel workbook: setup and weights, 16 exception scenarios, the 0 to 3 scale, the implementer scorecard, a summary and a follow-up log, with the formulas built in.",
-    filePath: "/downloads/erp-demo-scorecard-template.xlsx",
-    fileName: "erp-demo-scorecard-template.xlsx",
-    attachmentName: "DS-Consulting-ERP-Demo-Scorecard-Template.xlsx",
-    accentHex: "#4F46E5",
-    notifySubject: "New lead: ERP demo scorecard template",
-    emailUseLine: "Give every attendee their own copy before the first demo, and agree the weights first.",
-    emailLinks: [
-      { label: "ERP demo script and scorecard", href: "https://www.consult-ds.com/insights/erp-demo-script-and-scorecard", desc: "The guide to running scripted demos" },
-      { label: "Systems selection", href: "https://www.consult-ds.com/services/systems-selection", desc: "Independent selection with structured demos" },
-      { label: "Moving off Tally", href: "https://www.consult-ds.com/migrations/tally-to-erp", desc: "Plan the move to an ERP" },
-    ],
   },
 };

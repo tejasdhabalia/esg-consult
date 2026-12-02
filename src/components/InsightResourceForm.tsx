@@ -24,6 +24,11 @@ export default function InsightResourceForm({ resourceKey, theme = "light" }: Pr
   const [status, setStatus] = useState<FormState>("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
+  // Unique per instance, so two forms on one page never share field ids.
+  // Hooks must stay above the early return for the success state: a hook
+  // below it is skipped after success and React crashes (error #300). That
+  // happened from 22 November to 2 December 2026.
+  const instanceId = useId();
   const emailValidation = useMemo(() => validateBusinessEmail(form.email), [form.email]);
   const emailError = form.email && !emailValidation.ok ? emailValidation.message : "";
 
@@ -105,8 +110,6 @@ export default function InsightResourceForm({ resourceKey, theme = "light" }: Pr
     );
   }
 
-  // Unique per instance, so two forms on one page never share field ids.
-  const instanceId = useId();
   const idPrefix = `resource-${resource.key}-${instanceId.replace(/:/g, "")}`;
   const canSubmit = !!form.name.trim() && emailValidation.ok && !!siteKey && status !== "loading";
 

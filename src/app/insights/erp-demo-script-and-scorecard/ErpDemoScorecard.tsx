@@ -231,7 +231,7 @@ const TABS = ["How to use", "Setup", "Product scorecard", "Implementer scorecard
 const STEPS = [
   "Setup: enter up to three vendor names and agree the weight of each evaluation area before the first demo. Do not change the weights afterwards.",
   "Product scorecard: edit the scenarios so they describe your business. Delete the ones you do not need and add your own exceptions. Send the scenario list to every vendor with your sample data.",
-  "During each demo: every attendee scores on their own device, or in their own copy of the Excel template, before the team discusses anything.",
+  "During each demo: every attendee scores on their own device before the team discusses anything.",
   "Implementer scorecard: score the people who will deliver the project, not the presenter.",
   "After the demos: agree scores in one master copy, record the reasons for big differences in the notes and log anything not shown on the Follow-ups tab.",
   "Summary: read the product and implementer results side by side. Check the count of scenarios scored 0 or 1 before looking at the totals.",
@@ -544,12 +544,6 @@ export default function ErpDemoScorecard() {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <a
-            href="#download"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-indigo-400"
-          >
-            Excel template
-          </a>
           <button
             type="button"
             onClick={print}
@@ -595,7 +589,7 @@ export default function ErpDemoScorecard() {
         <section className={`${panelClass(0)} scorecard-panel`}>
           {printTitle(0)}
           <p className="text-sm text-slate-500">
-            A free template from DS Consulting. Use it, copy it and adapt it.
+            A free scorecard from DS Consulting. Use it and adapt it to your business.
           </p>
           <div>
             <h4 className="font-semibold text-slate-900">What this is</h4>

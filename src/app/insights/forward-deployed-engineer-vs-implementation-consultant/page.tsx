@@ -16,9 +16,12 @@ import InsightSidebar from "@/components/InsightSidebar";
   - Describe the implementation consultant fairly. The argument is fit.
   - No services pitch in the body. The closing block carries the links.
   - Visible copy never says "migration".
+
+  Brief 8 (SEO project, 2 December 2026): description, first H2 and
+  FAQPage schema changed for "forward deployed engineer vs consultant".
 */
 const DESCRIPTION =
-  "A forward deployed engineer, an implementation consultant or a hire? How each role puts an AI strategy into practice, and how to choose.";
+  "Forward deployed engineer vs consultant: a consultant sets up the product you chose, an FDE makes your AI plan work in your teams. How to choose.";
 
 export const metadata = pageMetadata({
   title: "Forward deployed engineer vs consultant",
@@ -84,6 +87,18 @@ export default function FdeVsImplementationConsultantPage() {
     author: tejas,
   });
 
+  // Built from FAQS, the same array the "Common questions" section renders,
+  // so the schema and the page text cannot drift apart.
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -136,7 +151,7 @@ export default function FdeVsImplementationConsultantPage() {
         <div className="grid lg:grid-cols-3 gap-12">
           <article className="lg:col-span-2 min-w-0 space-y-12 text-slate-600 leading-relaxed">
             <section>
-              <h2 className="text-2xl font-bold text-slate-900 mb-4">The short answer</h2>
+              <h2 className="text-2xl font-bold text-slate-900 mb-4">Forward deployed engineer vs consultant: the short answer</h2>
               <div className="space-y-4">
                 <p>
                   If the work is setting up a product you have already chosen, use an implementation
@@ -388,6 +403,7 @@ export default function FdeVsImplementationConsultantPage() {
       </div>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
     </div>
   );

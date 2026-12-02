@@ -268,7 +268,7 @@ export default function DpdpExposureAssessmentPage() {
               <ul className="space-y-5">
                 <li>
                   <a
-                    href="https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2190014"
+                    href="https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2190014&reg=48&lang=2"
                     target="_blank"
                     rel="noreferrer"
                     className="text-indigo-700 hover:text-indigo-800 underline underline-offset-4 font-medium text-sm"
