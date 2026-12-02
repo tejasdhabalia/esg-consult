@@ -127,7 +127,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "Work email is required." }, { status: 400 });
     }
 
-    if ((formType === "checklist_download" || formType === "insight_resource_download" || formType === "ai_roi_access") && !name) {
+    if (
+      (formType === "checklist_download" ||
+        formType === "insight_resource_download" ||
+        formType === "ai_roi_access" ||
+        formType === "ai_roi_report") &&
+      !name
+    ) {
       return NextResponse.json({ ok: false, error: "Name is required." }, { status: 400 });
     }
 
@@ -173,9 +179,12 @@ export async function POST(req: Request) {
     }
 
     /*
-      AI ROI calculator (lead-gated, 30 October 2026). The gate notifies
-      Tejas that someone opened it. The report recomputes the result from
-      the inputs here, so the email carries only numbers this server made.
+      AI ROI calculator. Since Brief 9 (2 December 2026) the calculator is
+      open and the form sits under the free result: one ai_roi_report call
+      carries name, company and inputs, emails the full result and notifies
+      Tejas. ai_roi_access is kept for any browser still on the old page.
+      The report recomputes the result from the inputs here, so the email
+      carries only numbers this server made.
     */
     if (formType === "ai_roi_access") {
       try {
@@ -201,6 +210,7 @@ export async function POST(req: Request) {
         await sendAiRoiReportEmail({
           name: name.slice(0, 120),
           email: emailValidation.normalizedEmail,
+          company: String(body?.company || "").replace(/\s+/g, " ").trim().slice(0, 160),
           report,
           result,
         });

@@ -1,5 +1,5 @@
 export const llmsManifest = {
-  "generatedAt": "2026-11-22T10:42:00.728Z",
+  "generatedAt": "2026-12-02T11:14:04.526Z",
   "pageCount": 89,
   "pages": [
     {

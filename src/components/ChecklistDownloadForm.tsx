@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { validateBusinessEmail } from "@/lib/businessEmail";
 import { getRecaptchaToken } from "@/lib/recaptcha-client";
 import { trackGenerateLead } from "@/lib/analytics";
+import { proseLinkOnDark } from "@/lib/link-styles";
 
 interface Props {
   checklistType?: "crm" | "csrd";
@@ -176,7 +177,10 @@ export default function ChecklistDownloadForm({ checklistType = "csrd", theme = 
         <p className={helperCls}>
           We use your email to send this checklist and to follow up once. We will not add you to a mailing
           list. Held for 24 months. You can request a copy or deletion at any time from our{" "}
-          <a href="/privacy/request" className="underline underline-offset-2">data request page</a>.
+          <a href="/privacy/request" className={isDark ? proseLinkOnDark : "underline underline-offset-2"}>
+            data request page
+          </a>
+          .
         </p>
 
         {!siteKey ? (

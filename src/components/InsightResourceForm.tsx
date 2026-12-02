@@ -6,6 +6,7 @@ import { validateBusinessEmail } from "@/lib/businessEmail";
 import { getRecaptchaToken } from "@/lib/recaptcha-client";
 import { insightResources, type InsightResourceKey } from "@/lib/insight-resources";
 import { trackGenerateLead } from "@/lib/analytics";
+import { proseLinkOnDark } from "@/lib/link-styles";
 
 interface Props {
   resourceKey: InsightResourceKey;
@@ -174,7 +175,10 @@ export default function InsightResourceForm({ resourceKey, theme = "light" }: Pr
         <p className={helperCls}>
           We use your email to send this document and to follow up once. We will not add you to a mailing
           list. Held for 24 months. You can request a copy or deletion at any time from our{" "}
-          <a href="/privacy/request" className="underline underline-offset-2">data request page</a>.
+          <a href="/privacy/request" className={isDark ? proseLinkOnDark : "underline underline-offset-2"}>
+            data request page
+          </a>
+          .
         </p>
 
         {!siteKey ? (

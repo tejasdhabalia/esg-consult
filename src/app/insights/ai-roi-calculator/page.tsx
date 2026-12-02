@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
@@ -6,20 +7,33 @@ import { tejas, personSchema } from "@/lib/authors";
 import AiRoiTool from "./AiRoiTool";
 
 /*
-  AI ROI calculator. Brief 1, technology content plan; built as a lead-gated
-  page instead of a spreadsheet, decided by Tejas 30 October 2026. The
-  introduction above the form is open so search engines and visitors can
-  read what the tool does. The companion article is /insights/ai-roi.
+  AI ROI calculator. Brief 1, technology content plan; built as a page
+  instead of a spreadsheet, decided by Tejas 30 October 2026. The companion
+  article is /insights/ai-roi.
+
+  Brief 9 (SEO project, 2 December 2026): the calculator sits straight
+  under a compact hero, open with no form; the form comes after the free
+  result (see AiRoiTool). The explanatory sections moved below the tool.
+  Title tag and meta description deliberately unchanged.
+
+  The example result image is a real run of the quick estimate with its
+  default inputs (finance team, rupees). If DEFAULT_QUICK_INPUTS or the
+  calculation in src/lib/ai-roi.ts changes, regenerate it.
 */
 export const metadata = pageMetadata({
   title: "AI ROI calculator: is your AI paying back?",
   description:
     "Work out whether an AI use case pays back: payback in months, three-year value and whether it is ready to scale. Results emailed to you.",
   path: "/insights/ai-roi-calculator",
+  ogImage: "/og/ai-roi-calculator.webp",
+  ogImageAlt: "An AI ROI calculator that tests a business case at half the planned adoption.",
 });
 
 const PATH = "/insights/ai-roi-calculator";
 const linkClass = "text-indigo-700 underline underline-offset-2 hover:text-indigo-900";
+const EXAMPLE_IMAGE = "/insights/ai-roi-calculator-example.webp";
+const EXAMPLE_ALT =
+  "Example result: a finance team case pays back in 14.7 months at planned adoption, needs work first, and is shown at half, planned and one and a half times adoption.";
 
 export default function AiRoiCalculatorPage() {
   const toolSchema = {
@@ -35,7 +49,7 @@ export default function AiRoiCalculatorPage() {
     author: personSchema(tejas),
     publisher: { "@type": "Organization", name: site.legalName, url: site.baseUrl },
     dateCreated: "2026-10-30",
-    dateModified: "2026-10-30",
+    dateModified: "2026-12-02",
   };
 
   const breadcrumbSchema = {
@@ -50,33 +64,49 @@ export default function AiRoiCalculatorPage() {
 
   return (
     <div className="bg-white">
-      <div className="bg-indigo-950 text-white px-6 py-20">
+      <div className="bg-indigo-950 text-white px-6 py-6 md:py-12">
         <div className="max-w-4xl mx-auto">
-          <nav className="text-sm text-indigo-300 mb-6">
+          <nav className="text-sm text-indigo-300 mb-3 md:mb-5">
             <Link href="/" className="hover:text-white">Home</Link>
             <span className="mx-2">/</span>
             <Link href="/insights" className="hover:text-white">Insights</Link>
             <span className="mx-2">/</span>
             <span className="text-indigo-100">AI ROI calculator</span>
           </nav>
-          <div className="inline-block bg-indigo-800 text-indigo-100 text-xs font-medium px-3 py-1 rounded-full mb-4 uppercase tracking-wide">
-            Interactive tool
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold leading-tight mb-4">AI ROI calculator</h1>
-          <p className="text-lg max-w-2xl text-indigo-100">
-            Is this AI use case paying back, and is it ready to scale? Enter one use
-            case and get payback in months, three-year value and a recommendation.
+          <h1 className="text-2xl md:text-4xl font-bold leading-tight mb-3">
+            AI ROI calculator: does your AI business case survive 50% adoption?
+          </h1>
+          <p className="md:text-lg max-w-2xl text-indigo-100">
+            Enter one AI use case. See payback in months and whether it is ready to scale, then test
+            it at half and one and a half times the adoption you planned.
           </p>
-          <a
-            href="#calculator"
-            className="mt-8 inline-block bg-white text-indigo-800 px-6 py-3 rounded-lg font-semibold hover:bg-indigo-50"
-          >
-            Open the calculator
-          </a>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-6 py-16 space-y-14">
+      <div className="max-w-4xl mx-auto px-6 pt-6 md:pt-10 pb-16">
+        {/* Example result: above the calculator from md up, below it on phones so the inputs come first. */}
+        <div className="flex flex-col gap-10">
+          <figure className="order-2 md:order-1">
+            <Image
+              src={EXAMPLE_IMAGE}
+              alt={EXAMPLE_ALT}
+              width={1200}
+              height={470}
+              sizes="(min-width: 896px) 848px, 100vw"
+              className="w-full h-auto rounded-2xl border border-slate-200"
+            />
+            <figcaption className="mt-2 text-sm text-slate-500">
+              Example result from the quick estimate, using the example finance team the calculator
+              opens with.
+            </figcaption>
+          </figure>
+          <div className="order-1 md:order-2">
+            <AiRoiTool />
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-6 pb-16 space-y-14">
         <section className="space-y-4 text-slate-600 leading-relaxed">
           <h2 className="text-2xl font-bold text-slate-900">What it works out</h2>
           <p>
@@ -122,8 +152,6 @@ export default function AiRoiCalculatorPage() {
             .
           </p>
         </section>
-
-        <AiRoiTool />
 
         <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-slate-600 leading-relaxed">
           <h2 className="text-lg font-semibold text-slate-900">Before and after the calculation</h2>

@@ -642,11 +642,13 @@ function roiInputRows(i: AiRoiInputs): Array<[string, string]> {
 export async function sendAiRoiReportEmail({
   name,
   email,
+  company = "",
   report,
   result,
 }: {
   name: string;
   email: string;
+  company?: string;
   report: RoiReport;
   result: AiRoiResult;
 }): Promise<void> {
@@ -690,6 +692,7 @@ export async function sendAiRoiReportEmail({
     subject: `New lead: AI ROI result (${result.decision}, ${formatPayback(result.planned.paybackMonths)})`,
     html: buildInternalNotification("New lead: AI ROI calculator result", escapeHtml(email), [
       ["Name", escapeHtml(name || "Not given")],
+      ["Company", escapeHtml(company || "Not given")],
       ["Recommendation", `${result.decision}: ${escapeHtml(result.decisionReason)}`],
       ["Payback (planned)", formatPayback(result.planned.paybackMonths)],
       ["3-year net (planned)", formatMoney(result.planned.net3Years, currency)],

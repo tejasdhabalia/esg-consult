@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import ChecklistDownloadForm from "@/components/ChecklistDownloadForm";
 import InsightSidebar from "@/components/InsightSidebar";
 import { jigar } from "@/lib/authors";
+import { proseLinkOnDark } from "@/lib/link-styles";
 
 export const metadata = pageMetadata({
   title: "CSRD readiness: the first 90 days",
@@ -401,11 +402,11 @@ export default function CSRDReadinessChecklistPage() {
               </p>
               <p className="text-slate-300 text-sm leading-relaxed">
                 To discuss your situation, book a diagnostic at{" "}
-                <Link href="/contact" className="text-white underline underline-offset-4">
+                <Link href="/contact" className={proseLinkOnDark}>
                   consult-ds.com/contact
                 </Link>{" "}
                 or write to{" "}
-                <a href={`mailto:${site.emails.general}`} className="text-white underline underline-offset-4">
+                <a href={`mailto:${site.emails.general}`} className={proseLinkOnDark}>
                   {site.emails.general}
                 </a>
                 .
@@ -426,7 +427,8 @@ export default function CSRDReadinessChecklistPage() {
               </div>
             </div>
 
-            <div className="mt-12 bg-indigo-600 rounded-2xl p-6 text-white">
+            {/* indigo-900, not indigo-600, so the in-text link in the form reaches 4.5:1 (Brief 9). */}
+            <div className="mt-12 bg-indigo-900 rounded-2xl p-6 text-white">
               <h3 className="font-bold text-lg mb-2">Get the PDF checklist</h3>
               <p className="text-indigo-200 text-sm mb-4">
                 Download the full CSRD Readiness Checklist as a PDF for internal review,

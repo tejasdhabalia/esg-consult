@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 import Script from "next/script";
 import { validateBusinessEmail } from "@/lib/businessEmail";
 import { getRecaptchaToken } from "@/lib/recaptcha-client";
-import { trackGenerateLead } from "@/lib/analytics";
+import { trackGenerateLead, trackToolUse } from "@/lib/analytics";
 import {
   CURRENCIES,
   CURRENCY_LABELS,
@@ -19,6 +19,7 @@ import {
   REST_VALUE_OPTIONS,
   computeAiRoi,
   computeQuickRoi,
+  formatPayback,
   resultRows,
   sanitiseInputs,
   sanitiseQuickInputs,
@@ -30,13 +31,18 @@ import {
 } from "@/lib/ai-roi";
 
 /*
-  Lead-gated calculator, agreed with Tejas 30 October 2026:
-  1. Name, work email and company first (lead form type "ai_roi_access").
-     Personal email domains are refused, by the same check as every form.
-  2. Then the calculator. Results show on screen and are emailed to the
-     work address (form type "ai_roi_report"). The server recomputes the
-     results from the inputs; the browser never sends numbers to email.
-  generate_lead fires once, on the gate, so a person is one lead in GA4.
+  Open calculator, form after the free result. Brief 9 (SEO project),
+  2 December 2026, replacing the 30 October gate in front of the inputs:
+  1. The inputs show on load, quick estimate selected. "Calculate" shows
+     the verdict and the payback at planned adoption, with no form.
+     tool_use (tool_key ai-roi-calculator) fires the first time this
+     browser presses Calculate.
+  2. The half and 1.5 times results, the three-year net value and the
+     emailed copy sit behind name, work email and company. One
+     ai_roi_report call sends them with the inputs; the server recomputes
+     the result, emails it and notifies Tejas. generate_lead fires once,
+     when that form succeeds, with the same form_name and resource_key.
+  Personal email domains are refused, by the same check as every form.
 
   Two calculators, added 31 October 2026: after the gate the visitor says
   what numbers they have. "Team and spend figures" opens the quick estimate
@@ -229,11 +235,22 @@ function fromQuickForm(v: QuickFormValues): QuickInputs {
 }
 
 const ACCESS_KEY = "ds_ai_roi_access";
+const TOOL_TRACKED_KEY = "ds_ai_roi_tool_tracked";
+const TOOL_KEY = "ai-roi-calculator";
+
+/** One line per verdict that gives nothing of the gated half-adoption result away. */
+const FREE_VERDICT_LINE: Record<AiRoiResult["decision"], string> = {
+  "Ready to scale": "Pays back within 12 months at the adoption you planned.",
+  "Needs work first": "Pays back within 36 months at the adoption you planned, but not fast or safely enough to scale yet.",
+  "Not yet": "Does not pay back within 36 months at the adoption you planned.",
+};
+
+type Calculated = { mode: RoiMode; inputs: AiRoiInputs | QuickInputs };
 
 export default function AiRoiTool() {
   const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 
-  // Gate
+  // Details, asked for after the free result
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
@@ -243,23 +260,26 @@ export default function AiRoiTool() {
   const [gateError, setGateError] = useState("");
 
   // Calculator
-  const [mode, setMode] = useState<RoiMode | null>(null);
+  const [mode, setMode] = useState<RoiMode>("quick");
   const [form, setForm] = useState<FormValues>(() => toForm(DEFAULT_INPUTS));
   const [quickForm, setQuickForm] = useState<QuickFormValues>(() => toQuickForm(DEFAULT_QUICK_INPUTS));
   const [result, setResult] = useState<AiRoiResult | null>(null);
+  const [calculated, setCalculated] = useState<Calculated | null>(null);
   const [currency, setCurrency] = useState<Currency>(DEFAULT_INPUTS.currency);
   const [sendStatus, setSendStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [sendError, setSendError] = useState("");
 
-  // Keep access for the rest of the browser session. Never required.
+  // A visitor who gave details earlier in this browser session sees the
+  // full result straight away. Never required.
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(ACCESS_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as { name?: string; email?: string };
+        const parsed = JSON.parse(saved) as { name?: string; email?: string; company?: string };
         if (parsed.email) {
           setName(parsed.name || "");
           setEmail(parsed.email);
+          setCompany(parsed.company || "");
           setUnlocked(true);
         }
       }
@@ -268,9 +288,65 @@ export default function AiRoiTool() {
     }
   }, []);
 
-  async function submitGate(e: React.FormEvent) {
+  function noteFirstCalculate() {
+    try {
+      if (localStorage.getItem(TOOL_TRACKED_KEY) === "1") return;
+      localStorage.setItem(TOOL_TRACKED_KEY, "1");
+    } catch {
+      // Storage unavailable: count this press, as the first one.
+    }
+    trackToolUse(TOOL_KEY, "first_calculate");
+  }
+
+  /** Email the full result. Used by the form and, once unlocked, by Calculate. */
+  async function sendReport(calc: Calculated, who: { name: string; email: string; company: string }) {
+    const action = "ai_roi_report";
+    const captchaToken = await getRecaptchaToken(siteKey, action);
+    const res = await fetch("/api/lead-capture", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        formType: "ai_roi_report",
+        name: who.name,
+        email: who.email,
+        company: who.company,
+        website,
+        captchaToken,
+        captchaAction: action,
+        roiMode: calc.mode,
+        roiInputs: calc.inputs,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.ok) throw new Error(json?.error || "Something went wrong. Please try again.");
+  }
+
+  async function calculate(e: React.FormEvent) {
+    e.preventDefault();
+    const isQuick = mode === "quick";
+    const inputs = isQuick ? fromQuickForm(quickForm) : fromForm(form);
+    const calc: Calculated = { mode, inputs };
+    setCurrency(inputs.currency);
+    setResult(isQuick ? computeQuickRoi(inputs as QuickInputs) : computeAiRoi(inputs as AiRoiInputs));
+    setCalculated(calc);
+    noteFirstCalculate();
+    setTimeout(() => document.getElementById("roi-results")?.scrollIntoView({ behavior: "smooth" }), 50);
+    if (!unlocked) return;
+    setSendStatus("sending");
+    setSendError("");
+    try {
+      await sendReport(calc, { name, email, company });
+      setSendStatus("sent");
+    } catch (err: unknown) {
+      setSendStatus("error");
+      setSendError(err instanceof Error ? err.message : "Your results are below, but the email did not send.");
+    }
+  }
+
+  async function submitDetails(e: React.FormEvent) {
     e.preventDefault();
     setGateError("");
+    if (!calculated) return;
     if (!name.trim()) {
       setGateStatus("error");
       setGateError("Please enter your name.");
@@ -284,33 +360,17 @@ export default function AiRoiTool() {
     }
     setGateStatus("sending");
     try {
-      const action = "ai_roi_access";
-      const captchaToken = await getRecaptchaToken(siteKey, action);
-      const res = await fetch("/api/lead-capture", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          formType: "ai_roi_access",
-          name: name.trim(),
-          email: check.normalizedEmail,
-          company: company.trim(),
-          website,
-          captchaToken,
-          captchaAction: action,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json?.ok) {
-        setGateStatus("error");
-        setGateError(json?.error || "Something went wrong. Please try again.");
-        return;
-      }
+      await sendReport(calculated, { name: name.trim(), email: check.normalizedEmail, company: company.trim() });
       setEmail(check.normalizedEmail);
       setUnlocked(true);
       setGateStatus("idle");
+      setSendStatus("sent");
       trackGenerateLead("ai_roi_calculator", { resource_key: "ai_roi_calculator" });
       try {
-        sessionStorage.setItem(ACCESS_KEY, JSON.stringify({ name: name.trim(), email: check.normalizedEmail }));
+        sessionStorage.setItem(
+          ACCESS_KEY,
+          JSON.stringify({ name: name.trim(), email: check.normalizedEmail, company: company.trim() }),
+        );
       } catch {
         // Not essential.
       }
@@ -320,44 +380,6 @@ export default function AiRoiTool() {
     }
   }
 
-  async function calculate(e: React.FormEvent) {
-    e.preventDefault();
-    const isQuick = mode === "quick";
-    const inputs = isQuick ? fromQuickForm(quickForm) : fromForm(form);
-    setCurrency(inputs.currency);
-    setResult(isQuick ? computeQuickRoi(inputs as QuickInputs) : computeAiRoi(inputs as AiRoiInputs));
-    setSendStatus("sending");
-    setSendError("");
-    try {
-      const action = "ai_roi_report";
-      const captchaToken = await getRecaptchaToken(siteKey, action);
-      const res = await fetch("/api/lead-capture", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          formType: "ai_roi_report",
-          name,
-          email,
-          captchaToken,
-          captchaAction: action,
-          roiMode: isQuick ? "quick" : "detailed",
-          roiInputs: inputs,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json?.ok) {
-        setSendStatus("error");
-        setSendError(json?.error || "Your results are below, but the email did not send.");
-        return;
-      }
-      setSendStatus("sent");
-    } catch (err: unknown) {
-      setSendStatus("error");
-      setSendError(err instanceof Error ? err.message : "Your results are below, but the email did not send.");
-    }
-    setTimeout(() => document.getElementById("roi-results")?.scrollIntoView({ behavior: "smooth" }), 50);
-  }
-
   const inputClass =
     "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none";
 
@@ -365,117 +387,54 @@ export default function AiRoiTool() {
     <div id="calculator" className="scroll-mt-24">
       {siteKey && <Script src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`} strategy="afterInteractive" />}
 
-      {!unlocked ? (
-        <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-8">
-          <h2 className="text-2xl font-bold text-slate-900">Open the calculator</h2>
-          <p className="mt-2 text-slate-600 leading-relaxed">
-            Tell us who you are and the calculator opens straight away. Your results are shown on
-            screen and emailed to your work address.
-          </p>
-          <form onSubmit={submitGate} className="mt-6 grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Name</span>
-              <input className={`${inputClass} mt-1`} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-            </label>
-            <label className="block">
-              <span className="text-sm font-medium text-slate-700">Work email</span>
-              <input
-                className={`${inputClass} mt-1`}
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-              />
-            </label>
-            <label className="block sm:col-span-2">
-              <span className="text-sm font-medium text-slate-700">Company</span>
-              <input className={`${inputClass} mt-1`} value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" />
-            </label>
-            {/* Honeypot: hidden from people, filled by bots. */}
-            <input
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              className="hidden"
-              aria-hidden="true"
-            />
-            <div className="sm:col-span-2">
-              <button
-                type="submit"
-                disabled={gateStatus === "sending"}
-                className="rounded-lg bg-indigo-700 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60"
-              >
-                {gateStatus === "sending" ? "Opening..." : "Open the calculator"}
-              </button>
-              {gateStatus === "error" && <p className="mt-3 text-sm text-red-700">{gateError}</p>}
-              <p className="mt-3 text-xs text-slate-500">
-                A work email is needed, so personal addresses such as Gmail are not accepted. We use
-                it to send your results and may follow up once. See our{" "}
-                <Link href="/privacy" className="underline">privacy notice</Link>.{" "}
-                {siteKey ? "Protected by reCAPTCHA. Google Privacy Policy and Terms of Service apply." : "reCAPTCHA not configured."}
-              </p>
-            </div>
-          </form>
-        </div>
-      ) : (
-        <div className="space-y-8">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900">What numbers do you have?</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Pick the one closer to what you know. You can switch at any time.
-            </p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <form onSubmit={calculate} className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div role="group" aria-label="What numbers do you have?">
+            <span className="block text-sm font-medium text-slate-700">What numbers do you have?</span>
+            <div className="mt-1 inline-flex rounded-lg border border-slate-300 bg-white p-1">
               {MODE_CHOICES.map((m) => (
                 <button
                   key={m.mode}
                   type="button"
                   aria-pressed={mode === m.mode}
+                  title={m.text}
                   onClick={() => {
+                    if (m.mode === mode) return;
                     setMode(m.mode);
                     setResult(null);
+                    setCalculated(null);
                     setSendStatus("idle");
                   }}
-                  className={`rounded-2xl border p-5 text-left transition ${
-                    mode === m.mode
-                      ? "border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600"
-                      : "border-slate-200 bg-white hover:border-indigo-300"
+                  className={`rounded-md px-3 py-2 text-sm font-semibold transition ${
+                    mode === m.mode ? "bg-indigo-700 text-white" : "text-slate-700 hover:bg-slate-100"
                   }`}
                 >
-                  <span className="block text-base font-semibold text-slate-900">{m.title}</span>
-                  <span className="mt-1 block text-sm leading-relaxed text-slate-600">{m.text}</span>
+                  {m.title}
                 </button>
               ))}
             </div>
           </div>
-
-          {mode && (
-            <form onSubmit={calculate} className="space-y-8">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-900">Your use case</h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Filled with an illustrative example. Replace every value with your own.
-                  </p>
-                </div>
-                <label className="block">
-                  <span className="text-sm font-medium text-slate-700">Currency</span>
-                  <select
-                    className={`${inputClass} mt-1 w-36`}
-                    value={mode === "quick" ? quickForm.currency : form.currency}
-                    onChange={(e) =>
-                      mode === "quick"
-                        ? setQuickForm({ ...quickForm, currency: e.target.value })
-                        : setForm({ ...form, currency: e.target.value })
-                    }
-                  >
-                    {CURRENCIES.map((c) => (
-                      <option key={c} value={c}>{CURRENCY_LABELS[c]}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+          <label className="block">
+            <span className="text-sm font-medium text-slate-700">Currency</span>
+            <select
+              className={`${inputClass} mt-1 w-36`}
+              value={mode === "quick" ? quickForm.currency : form.currency}
+              onChange={(e) =>
+                mode === "quick"
+                  ? setQuickForm({ ...quickForm, currency: e.target.value })
+                  : setForm({ ...form, currency: e.target.value })
+              }
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>{CURRENCY_LABELS[c]}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <p className="text-sm text-slate-600">
+          {MODE_CHOICES.find((m) => m.mode === mode)?.text} Filled with an illustrative example: replace
+          each value with your own.
+        </p>
 
               {mode === "quick"
                 ? QUICK_GROUPS.map((group) => (
@@ -582,55 +541,117 @@ export default function AiRoiTool() {
               <button
                 type="submit"
                 disabled={sendStatus === "sending"}
-                className="rounded-lg bg-indigo-700 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60"
+                className="w-full rounded-lg bg-indigo-700 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60 sm:w-auto"
               >
-                {sendStatus === "sending" ? "Calculating..." : "Calculate and email my results"}
+                {sendStatus === "sending" ? "Calculating..." : unlocked ? "Calculate and email my results" : "Calculate"}
               </button>
-            </form>
-          )}
-        </div>
-      )}
+      </form>
 
-      {unlocked && result && (
+      {result && (
         <section id="roi-results" className="mt-12 scroll-mt-24">
-          <div className="rounded-2xl bg-slate-900 p-8 text-white">
+          <div className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
             <div className="text-xs font-semibold uppercase tracking-widest text-indigo-300">Recommendation</div>
             <div className="mt-2 text-3xl md:text-4xl font-bold">{result.decision}</div>
-            <p className="mt-3 max-w-2xl text-slate-300 leading-relaxed">{result.decisionReason}</p>
-            {sendStatus === "sent" && (
+            <div className="mt-4 flex flex-wrap items-baseline gap-x-3">
+              <span className="text-sm text-slate-300">Payback at planned adoption</span>
+              <span className="text-2xl font-bold text-white">{formatPayback(result.planned.paybackMonths)}</span>
+            </div>
+            <p className="mt-3 max-w-2xl text-slate-300 leading-relaxed">
+              {unlocked ? result.decisionReason : FREE_VERDICT_LINE[result.decision]}
+            </p>
+            {unlocked && sendStatus === "sent" && (
               <p className="mt-4 text-sm text-indigo-200">Your results have also been sent to {email}.</p>
             )}
-            {sendStatus === "error" && <p className="mt-4 text-sm text-amber-300">{sendError}</p>}
+            {unlocked && sendStatus === "error" && <p className="mt-4 text-sm text-amber-300">{sendError}</p>}
           </div>
 
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-300">
-                  <th className="py-3 pr-4 text-slate-500 font-medium">Per month, {currency}</th>
-                  <th className="py-3 pr-4 text-slate-900 font-semibold">Planned adoption</th>
-                  <th className="py-3 pr-4 text-slate-900 font-semibold">Half planned</th>
-                  <th className="py-3 text-slate-900 font-semibold">1.5 times planned</th>
-                </tr>
-              </thead>
-              <tbody>
-                {resultRows(result, currency).map(({ label, get: fmt }) => (
-                  <tr key={label} className="border-b border-slate-200">
-                    <th scope="row" className="py-3 pr-4 font-medium text-slate-900">{label}</th>
-                    <td className="py-3 pr-4 text-slate-900 font-semibold">{fmt(result.planned)}</td>
-                    <td className="py-3 pr-4 text-slate-700">{fmt(result.half)}</td>
-                    <td className="py-3 text-slate-700">{fmt(result.stretch)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-4 text-xs text-slate-500">
-            A management estimate, not financial advice. It is only as good as the baseline you put in.{" "}
-            {result.mode === "quick"
-              ? "Licences and running costs are treated as fixed; value scales with how many of the team use it."
-              : "Licences and governance are treated as fixed; value, usage and review time scale with adoption."}
-          </p>
+          {!unlocked ? (
+            <div className="mt-6 rounded-2xl border border-indigo-200 bg-indigo-50 p-6 sm:p-8">
+              <h3 className="text-xl font-bold text-slate-900">Get the full result and a copy by email</h3>
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-slate-700">
+                <li>The result at half and one and a half times the adoption you planned</li>
+                <li>Net value over three years at all three levels</li>
+                <li>A copy emailed to your work address</li>
+              </ul>
+              <form onSubmit={submitDetails} className="mt-6 grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-sm font-medium text-slate-700">Name</span>
+                  <input className={`${inputClass} mt-1`} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                </label>
+                <label className="block">
+                  <span className="text-sm font-medium text-slate-700">Work email</span>
+                  <input
+                    className={`${inputClass} mt-1`}
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
+                  />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="text-sm font-medium text-slate-700">Company</span>
+                  <input className={`${inputClass} mt-1`} value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" />
+                </label>
+                {/* Honeypot: hidden from people, filled by bots. */}
+                <input
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  className="hidden"
+                  aria-hidden="true"
+                />
+                <div className="sm:col-span-2">
+                  <button
+                    type="submit"
+                    disabled={gateStatus === "sending"}
+                    className="w-full rounded-lg bg-indigo-700 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60 sm:w-auto"
+                  >
+                    {gateStatus === "sending" ? "Sending..." : "Send me the full result"}
+                  </button>
+                  {gateStatus === "error" && <p className="mt-3 text-sm text-red-700">{gateError}</p>}
+                  <p className="mt-3 text-xs text-slate-500">
+                    A work email is needed, so personal addresses such as Gmail are not accepted. We use
+                    it to send your results and may follow up once. See our{" "}
+                    <Link href="/privacy" className="underline">privacy notice</Link>.{" "}
+                    {siteKey ? "Protected by reCAPTCHA. Google Privacy Policy and Terms of Service apply." : "reCAPTCHA not configured."}
+                  </p>
+                </div>
+              </form>
+            </div>
+          ) : (
+            <>
+              <div className="mt-6 overflow-x-auto">
+                <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-300">
+                      <th className="py-3 pr-4 text-slate-500 font-medium">Per month, {currency}</th>
+                      <th className="py-3 pr-4 text-slate-900 font-semibold">Planned adoption</th>
+                      <th className="py-3 pr-4 text-slate-900 font-semibold">Half planned</th>
+                      <th className="py-3 text-slate-900 font-semibold">1.5 times planned</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {resultRows(result, currency).map(({ label, get: fmt }) => (
+                      <tr key={label} className="border-b border-slate-200">
+                        <th scope="row" className="py-3 pr-4 font-medium text-slate-900">{label}</th>
+                        <td className="py-3 pr-4 text-slate-900 font-semibold">{fmt(result.planned)}</td>
+                        <td className="py-3 pr-4 text-slate-700">{fmt(result.half)}</td>
+                        <td className="py-3 text-slate-700">{fmt(result.stretch)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-4 text-xs text-slate-500">
+                A management estimate, not financial advice. It is only as good as the baseline you put in.{" "}
+                {result.mode === "quick"
+                  ? "Licences and running costs are treated as fixed; value scales with how many of the team use it."
+                  : "Licences and governance are treated as fixed; value, usage and review time scale with adoption."}
+              </p>
+            </>
+          )}
 
           <div className="mt-10 rounded-2xl border border-slate-200 p-6">
             <h3 className="text-lg font-semibold text-slate-900">{NEXT_STEPS[result.decision].heading}</h3>

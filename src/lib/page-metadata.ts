@@ -26,6 +26,9 @@ type PageMetadataInput = {
    */
   ogImage?: string;
 
+  /** Optional alt text for ogImage. Defaults to the page title. */
+  ogImageAlt?: string;
+
   /**
    * Optional Open Graph type. Use "article" for insights/blog posts.
    * Defaults to "website".
@@ -54,6 +57,7 @@ export function pageMetadata({
   description,
   path,
   ogImage = DEFAULT_OG_IMAGE,
+  ogImageAlt,
   type = "website",
   noindex = false,
 }: PageMetadataInput): Metadata {
@@ -75,13 +79,13 @@ export function pageMetadata({
       description,
       url,
       locale: "en_GB",
-      images: [{ url: imageUrl, width: 1200, height: 630, alt: fullTitle }],
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: ogImageAlt || fullTitle }],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [imageUrl],
+      images: [{ url: imageUrl, alt: ogImageAlt || fullTitle }],
     },
   };
 }

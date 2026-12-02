@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import { pillars } from "@/lib/service-pillars";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
+import { proseLinkOnDark } from "@/lib/link-styles";
 
 export const metadata = pageMetadata({
   title: "Services",
@@ -191,7 +192,7 @@ export default function ServicesPage() {
             Weighing us against a full-service agency?{" "}
             <Link
               href="/compare/ds-consulting-vs-generalist-agencies"
-              className="text-indigo-300 underline underline-offset-2 hover:text-white"
+              className={proseLinkOnDark}
             >
               How a delivery lead differs from a generalist agency
             </Link>
