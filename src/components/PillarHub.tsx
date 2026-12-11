@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PairCallout, { type PairCalloutProps } from "@/components/PairCallout";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import PageHero from "@/components/PageHero";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
@@ -120,6 +121,8 @@ export default function PillarHub({
         imageAlt={heroImageAlt}
       />
 
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route={pillar.route}>
       {/* THE PROBLEM */}
       <section className="py-24 bg-white">
         <div className="max-w-6xl mx-auto px-6">
@@ -241,6 +244,8 @@ export default function PillarHub({
           </div>
         </div>
       </section>
+
+      </ContentWithSidebar>
 
       <script
         type="application/ld+json"

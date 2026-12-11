@@ -13,6 +13,10 @@ import type { Author } from "@/lib/authors";
  *
  * The call to action is either a link (href and label) or custom content
  * passed as children, such as a download form.
+ *
+ * author is optional: service pages leave it out (11 December 2026). Pages
+ * other than insight articles use PageSidebar, which reads
+ * src/lib/page-sidebars.ts.
  */
 export type SidebarLink = { label: string; href: string; description?: string };
 
@@ -25,7 +29,8 @@ export type InsightSidebarProps = {
     /** Custom content under the body instead of a link button, e.g. a form. */
     children?: ReactNode;
   };
-  author: Author;
+  /** Leave out on service pages. */
+  author?: Author;
   relatedServices: SidebarLink[];
   related?: SidebarLink[];
   relatedHeading?: string;
@@ -66,6 +71,7 @@ export default function InsightSidebar({
 
         {extra}
 
+        {author && (
         <div className="bg-slate-50 rounded-2xl p-5 border border-slate-100">
           <div className="flex items-start gap-4">
             <Image
@@ -92,6 +98,7 @@ export default function InsightSidebar({
             </div>
           </div>
         </div>
+        )}
 
         {relatedServices.length > 0 && (
           <div className="bg-white border border-slate-100 rounded-2xl p-5">

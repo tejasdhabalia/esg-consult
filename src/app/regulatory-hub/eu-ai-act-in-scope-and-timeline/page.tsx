@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageSidebar from "@/components/PageSidebar";
 import { absUrl } from "@/lib/url";
 import { pageMetadata, DEFAULT_OG_IMAGE } from "@/lib/page-metadata";
 import { articleSchema } from "@/lib/article-schema";
@@ -252,15 +253,15 @@ export default function EuAiActTimelinePage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-14">
-        {/* Definition box */}
-        <div className="bg-indigo-50 border-l-4 border-indigo-600 rounded-r-xl p-6 mb-12">
-          <p className="text-slate-800 leading-relaxed font-medium">
-            <strong>The EU AI Act timeline.</strong> {definitionText}
-          </p>
-        </div>
+        <div className="grid lg:grid-cols-3 gap-12">
+          <div className="lg:col-span-2 min-w-0 space-y-10">
+            {/* Definition box */}
+            <div className="bg-indigo-50 border-l-4 border-indigo-600 rounded-r-xl p-6 mb-12">
+              <p className="text-slate-800 leading-relaxed font-medium">
+                <strong>The EU AI Act timeline.</strong> {definitionText}
+              </p>
+            </div>
 
-        <div className="grid lg:grid-cols-3 gap-10">
-          <div className="lg:col-span-2 space-y-10">
 
             {/* Quick facts */}
             <div>
@@ -340,70 +341,8 @@ export default function EuAiActTimelinePage() {
             </div>
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Lead magnet */}
-            <div className="bg-indigo-600 rounded-2xl p-5 text-white">
-              <h3 className="font-bold mb-2">AI use case register template</h3>
-              <p className="text-indigo-200 text-xs mb-3 leading-relaxed">
-                A register that records where AI is used across the business, who owns each use, which
-                obligations attach and what evidence exists. The work every AI Act question depends on.
-              </p>
-              <Link
-                href="/insights/ai-use-case-register"
-                className="block bg-white text-indigo-700 text-xs font-bold text-center py-2 rounded-lg hover:bg-indigo-50"
-              >
-                Get the template
-              </Link>
-            </div>
-
-            {/* Author */}
-            <ArticleByline author={tejas} variant="sidebar" />
-
-            {/*
-              Headed "Related resources" rather than "Related terms" because
-              the two other AI Act hub pages are not written yet, and a terms
-              box would have to link to sustainability entries that share no
-              topic with this page.
-
-              REVERT TO "Related terms" once the other AI Act hub pages exist.
-            */}
-            <div className="border border-slate-200 rounded-2xl p-5">
-              <h3 className="font-bold text-slate-900 text-sm mb-3">Related resources</h3>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/insights/ai-marketing-readiness" className="text-indigo-700 hover:underline">
-                    AI marketing readiness →
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/regulatory-hub/csrd-in-scope-and-timeline" className="text-indigo-700 hover:underline">
-                    CSRD in scope and timeline →
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/regulatory-hub" className="text-indigo-700 hover:underline">
-                    All regulatory terms →
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Service */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
-              <h3 className="font-bold text-slate-900 text-sm mb-2">AI governance and adoption</h3>
-              <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-                We help mid-market teams work out where AI is already in use, which obligations attach
-                and what evidence a regulator or customer would expect to see.
-              </p>
-              <Link
-                href="/services/ai-governance-and-adoption"
-                className="block text-xs font-semibold text-indigo-600 hover:underline"
-              >
-                View AI governance and adoption service →
-              </Link>
-            </div>
-          </div>
+          {/* Standard sidebar, src/lib/page-sidebars.ts (11 December 2026). */}
+          <PageSidebar route="/regulatory-hub/eu-ai-act-in-scope-and-timeline" />
         </div>
       </div>
 

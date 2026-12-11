@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { esgServicePathways } from "@/lib/esgServiceConfigs";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
@@ -137,6 +138,9 @@ export default function ESGAdvisoryPage() {
         imageAlt="ESG advisory across carbon accounting, climate risk, supplier engagement, and reporting systems"
       />
 
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route="/services/esg-advisory">
+
       <section className="py-24 bg-white">
         <div className="max-w-5xl mx-auto px-6">
           <h2 className="text-3xl font-semibold">Build ESG readiness that is defensible, repeatable and useful to leadership</h2>
@@ -222,7 +226,7 @@ export default function ESGAdvisoryPage() {
         </div>
       </section>
 
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="keep-band py-24 bg-slate-900 text-white">
         <div className="max-w-6xl mx-auto px-6">
           <h2 className="text-3xl font-semibold">Where we usually help first</h2>
           <p className="mt-4 text-slate-300 max-w-4xl">
@@ -294,6 +298,7 @@ export default function ESGAdvisoryPage() {
           },
         ]}
       />
+      </ContentWithSidebar>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />

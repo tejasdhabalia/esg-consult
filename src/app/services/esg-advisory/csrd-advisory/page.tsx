@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -133,6 +134,9 @@ export default function CSRDAdvisoryPage() {
         imageSrc="/hero/csrd.jpg"
         imageAlt="Modern compliance and governance theme for CSRD readiness"
       />
+
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route="/services/esg-advisory/csrd-advisory">
 
       {/* CONTEXT */}
       <section className="py-24 bg-white">
@@ -298,6 +302,8 @@ export default function CSRDAdvisoryPage() {
       </section>
 
       {/* JSON-LD */}
+      </ContentWithSidebar>
+
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />

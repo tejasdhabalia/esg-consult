@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -135,6 +136,9 @@ export default function CarbonAccountingPage() {
         imageAlt="Carbon accounting and sustainability reporting"
       />
 
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route="/services/esg-advisory/carbon-accounting">
+
       {/* CONTEXT */}
       <section className="py-24 bg-white">
         <div className="max-w-5xl mx-auto px-6">
@@ -184,7 +188,7 @@ export default function CarbonAccountingPage() {
       </section>
 
       {/* WHO THIS IS FOR */}
-      <section className="py-20 bg-slate-900 text-white">
+      <section className="keep-band py-20 bg-slate-900 text-white">
         <div className="max-w-6xl mx-auto px-6">
           <h2 className="text-3xl font-semibold text-center mb-4">Who this is for</h2>
           <p className="text-slate-400 text-center max-w-2xl mx-auto mb-14">
@@ -332,6 +336,8 @@ export default function CarbonAccountingPage() {
       </section>
 
       {/* JSON-LD */}
+      </ContentWithSidebar>
+
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />

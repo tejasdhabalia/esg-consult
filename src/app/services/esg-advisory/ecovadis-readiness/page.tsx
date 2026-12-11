@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -133,6 +134,9 @@ export default function EcoVadisReadinessPage() {
         imageAlt="EcoVadis readiness and evidence mapping support for procurement-driven sustainability assessments"
       />
 
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route="/services/esg-advisory/ecovadis-readiness">
+
       <section className="py-24 bg-white">
         <div className="max-w-5xl mx-auto px-6">
           <h2 className="text-3xl font-semibold">A strong sustainability story needs evidence that stands up</h2>
@@ -255,6 +259,7 @@ export default function EcoVadisReadinessPage() {
           </div>
         </div>
       </section>
+      </ContentWithSidebar>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />

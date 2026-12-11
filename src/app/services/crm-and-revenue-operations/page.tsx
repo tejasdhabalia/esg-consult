@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -133,6 +134,9 @@ export default function MarketingAutomationPage() {
         imageSrc="/hero/marketing.jpg"
         imageAlt="Marketing automation and analytics theme"
       />
+
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route="/services/crm-and-revenue-operations">
 
       {/* CHANGING CRM. Leads with the move. Batch 7, approved 30 October 2026. */}
       <section className="py-20 bg-white">
@@ -327,6 +331,7 @@ export default function MarketingAutomationPage() {
           },
         ]}
       />
+      </ContentWithSidebar>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />

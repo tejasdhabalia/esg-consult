@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -180,6 +181,9 @@ export default function ForwardDeployedEngineerPage() {
         imageAlt="Forward deployed engineer for AI strategy"
       />
 
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route="/services/forward-deployed-engineer">
+
       {/* THREE FACTS */}
       <section className="bg-indigo-50 border-b border-indigo-100">
         <div className="max-w-6xl mx-auto px-6 py-10 grid md:grid-cols-3 gap-6">
@@ -317,7 +321,7 @@ export default function ForwardDeployedEngineerPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-20 bg-slate-900 text-white">
+      <section className="keep-band py-20 bg-slate-900 text-white">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <h2 className="text-3xl font-semibold">Have an AI plan that needs to land?</h2>
           <p className="mt-4 text-slate-300 leading-relaxed">
@@ -332,6 +336,7 @@ export default function ForwardDeployedEngineerPage() {
           </Link>
         </div>
       </section>
+      </ContentWithSidebar>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />

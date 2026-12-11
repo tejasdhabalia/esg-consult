@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageSidebar from "@/components/PageSidebar";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -114,20 +115,20 @@ export default function WhatIsCSRDPage() {
       </div>
 
       {/* Core definition box */}
-      <div className="max-w-4xl mx-auto px-6 py-10">
-        <div className="bg-indigo-50 border-l-4 border-indigo-600 rounded-r-2xl p-6 mb-10">
-          <p className="text-xs font-bold text-indigo-600 uppercase tracking-wide mb-2">Definition</p>
-          <p className="text-slate-800 leading-relaxed font-medium">
-            <strong>CSRD (EU Directive 2022/2464)</strong> is the European Union regulation that requires large
-            companies and listed SMEs to report sustainability information under mandatory European Sustainability
-            Reporting Standards (ESRS). It replaces the Non-Financial Reporting Directive (NFRD), significantly
-            expands reporting scope, and introduces a double materiality framework. Sustainability information must
-            be subject to limited assurance from the first reporting cycle.
-          </p>
-        </div>
+      <div className="max-w-6xl mx-auto px-6 py-14">
+        <div className="grid lg:grid-cols-3 gap-12">
+          <div className="lg:col-span-2 min-w-0 space-y-10">
+            <div className="bg-indigo-50 border-l-4 border-indigo-600 rounded-r-2xl p-6">
+              <p className="text-xs font-bold text-indigo-600 uppercase tracking-wide mb-2">Definition</p>
+              <p className="text-slate-800 leading-relaxed font-medium">
+                <strong>CSRD (EU Directive 2022/2464)</strong> is the European Union regulation that requires large
+                companies and listed SMEs to report sustainability information under mandatory European Sustainability
+                Reporting Standards (ESRS). It replaces the Non-Financial Reporting Directive (NFRD), significantly
+                expands reporting scope, and introduces a double materiality framework. Sustainability information must
+                be subject to limited assurance from the first reporting cycle.
+              </p>
+            </div>
 
-        <div className="grid lg:grid-cols-3 gap-10">
-          <div className="lg:col-span-2 space-y-10">
 
             {/* Quick facts */}
             <div>
@@ -237,44 +238,8 @@ export default function WhatIsCSRDPage() {
             </div>
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-5">
-            <div className="bg-indigo-600 rounded-2xl p-5 text-white">
-              <h3 className="font-bold mb-2">CSRD Readiness Checklist</h3>
-              <p className="text-indigo-200 text-xs mb-3 leading-relaxed">
-                Download our 5-section readiness checklist covering scoping, double materiality, data governance,
-                governance structure, and assurance readiness.
-              </p>
-              <Link href="/insights/csrd-readiness-first-90-days" className="block bg-white text-indigo-700 text-xs font-bold text-center py-2 rounded-lg hover:bg-indigo-50">
-                Get the checklist
-              </Link>
-            </div>
-
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
-              <h4 className="font-semibold text-slate-900 text-sm mb-3">Related terms</h4>
-              <div className="space-y-2">
-                {[
-                  { label: "What is ESRS?", href: "/regulatory-hub/what-is-esrs" },
-                  { label: "What is Double Materiality?", href: "/regulatory-hub/what-is-double-materiality" },
-                  { label: "What is SEBI BRSR?", href: "/regulatory-hub/what-is-sebi-brsr" },
-                ].map((link) => (
-                  <Link key={link.href} href={link.href} className="block text-sm text-indigo-600 hover:underline">
-                    {link.label} →
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-2xl p-5">
-              <h4 className="font-semibold text-slate-900 text-sm mb-2">CSRD advisory</h4>
-              <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-                We help CFOs and CSOs build the governance, data and evidence trails required for CSRD compliance.
-              </p>
-              <Link href="/services/esg-advisory/csrd-advisory" className="block text-xs font-semibold text-indigo-600 hover:underline">
-                View CSRD advisory service →
-              </Link>
-            </div>
-          </div>
+          {/* Standard sidebar, src/lib/page-sidebars.ts (11 December 2026). */}
+          <PageSidebar route="/regulatory-hub/what-is-csrd" />
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageSidebar from "@/components/PageSidebar";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -116,21 +117,21 @@ export default function WhatIsSEBIBRSRPage() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-6 py-10">
-        <div className="bg-indigo-50 border-l-4 border-indigo-600 rounded-r-2xl p-6 mb-10">
-          <p className="text-xs font-bold text-indigo-600 uppercase tracking-wide mb-2">Definition</p>
-          <p className="text-slate-800 leading-relaxed font-medium">
-            <strong>SEBI BRSR</strong> is India's mandatory sustainability disclosure framework introduced by the
-            Securities and Exchange Board of India (SEBI). Required for the top 1,000 listed companies by market
-            capitalisation, it mandates disclosures across 9 principles of the National Guidelines on Responsible
-            Business Conduct (NGRBC). <strong>BRSR Core</strong> is the subset of quantitative KPIs subject to
-            mandatory reasonable assurance, the highest-stakes component of the framework from a governance
-            and evidence trail perspective.
-          </p>
-        </div>
+      <div className="max-w-6xl mx-auto px-6 py-14">
+        <div className="grid lg:grid-cols-3 gap-12">
+          <div className="lg:col-span-2 min-w-0 space-y-10">
+            <div className="bg-indigo-50 border-l-4 border-indigo-600 rounded-r-2xl p-6">
+              <p className="text-xs font-bold text-indigo-600 uppercase tracking-wide mb-2">Definition</p>
+              <p className="text-slate-800 leading-relaxed font-medium">
+                <strong>SEBI BRSR</strong> is India's mandatory sustainability disclosure framework introduced by the
+                Securities and Exchange Board of India (SEBI). Required for the top 1,000 listed companies by market
+                capitalisation, it mandates disclosures across 9 principles of the National Guidelines on Responsible
+                Business Conduct (NGRBC). <strong>BRSR Core</strong> is the subset of quantitative KPIs subject to
+                mandatory reasonable assurance, the highest-stakes component of the framework from a governance
+                and evidence trail perspective.
+              </p>
+            </div>
 
-        <div className="grid lg:grid-cols-3 gap-10">
-          <div className="lg:col-span-2 space-y-10">
 
             {/* Quick facts */}
             <div>
@@ -212,48 +213,8 @@ export default function WhatIsSEBIBRSRPage() {
             </div>
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-5">
-            <div className="bg-indigo-600 rounded-2xl p-5 text-white">
-              <h3 className="font-bold mb-2">BRSR Advisory</h3>
-              <p className="text-indigo-200 text-xs mb-3 leading-relaxed">
-                We help India-listed companies build the KPI governance, evidence trails, and assurance readiness
-                required for BRSR Core compliance.
-              </p>
-              <Link href="/services/esg-advisory/brsr-advisory" className="block bg-white text-indigo-700 text-xs font-bold text-center py-2 rounded-lg hover:bg-indigo-50">
-                View BRSR advisory
-              </Link>
-            </div>
-
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
-              <h4 className="font-semibold text-slate-900 text-sm mb-3">Related terms</h4>
-              <div className="space-y-2">
-                {[
-                  { label: "What is CSRD?", href: "/regulatory-hub/what-is-csrd" },
-                  { label: "What is Double Materiality?", href: "/regulatory-hub/what-is-double-materiality" },
-                  { label: "What is ESRS?", href: "/regulatory-hub/what-is-esrs" },
-                ].map((link) => (
-                  <Link key={link.href} href={link.href} className="block text-sm text-indigo-600 hover:underline">
-                    {link.label} →
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-2xl p-5">
-              <h4 className="font-semibold text-slate-900 text-sm mb-2">Practical guides</h4>
-              <div className="space-y-2">
-                {[
-                  { label: "BRSR Core KPI mapping and controls", href: "/regulatory-hub/brsr-core-readiness-kpis-controls" },
-                  { label: "Value chain data collection", href: "/regulatory-hub/brsr-value-chain-data-collection" },
-                ].map((link) => (
-                  <Link key={link.href} href={link.href} className="block text-xs text-indigo-600 hover:underline">
-                    {link.label} →
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
+          {/* Standard sidebar, src/lib/page-sidebars.ts (11 December 2026). */}
+          <PageSidebar route="/regulatory-hub/what-is-sebi-brsr" />
         </div>
       </div>
 

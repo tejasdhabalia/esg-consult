@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageSidebar from "@/components/PageSidebar";
 import { absUrl } from "@/lib/url";
 import { pageMetadata, DEFAULT_OG_IMAGE } from "@/lib/page-metadata";
 import { articleSchema } from "@/lib/article-schema";
@@ -310,15 +311,15 @@ export default function DpdpTimelinePage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-14">
-        {/* Definition box */}
-        <div className="bg-indigo-50 border-l-4 border-indigo-600 rounded-r-xl p-6 mb-12">
-          <p className="text-slate-800 leading-relaxed font-medium">
-            <strong>The DPDP commencement timeline.</strong> {definitionText}
-          </p>
-        </div>
+        <div className="grid lg:grid-cols-3 gap-12">
+          <div className="lg:col-span-2 min-w-0 space-y-10">
+            {/* Definition box */}
+            <div className="bg-indigo-50 border-l-4 border-indigo-600 rounded-r-xl p-6 mb-12">
+              <p className="text-slate-800 leading-relaxed font-medium">
+                <strong>The DPDP commencement timeline.</strong> {definitionText}
+              </p>
+            </div>
 
-        <div className="grid lg:grid-cols-3 gap-10">
-          <div className="lg:col-span-2 space-y-10">
 
             {/* Quick facts */}
             <div>
@@ -705,68 +706,8 @@ export default function DpdpTimelinePage() {
             </div>
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Lead magnet */}
-            <div className="bg-indigo-600 rounded-2xl p-5 text-white">
-              <h3 className="font-bold mb-2">DPDP exposure assessment</h3>
-              <p className="text-indigo-200 text-xs mb-3 leading-relaxed">
-                Eighteen questions across notice and consent, rights, breach readiness, retention,
-                children&rsquo;s data and vendors. Scored, with the specific gaps named rather than a single
-                number.
-              </p>
-              <Link
-                href="/insights/dpdp-exposure-assessment"
-                className="block bg-white text-indigo-700 text-xs font-bold text-center py-2 rounded-lg hover:bg-indigo-50"
-              >
-                Take the assessment
-              </Link>
-            </div>
-
-            {/* Author */}
-            <ArticleByline author={tejas} variant="sidebar" />
-
-            <div className="border border-slate-200 rounded-2xl p-5">
-              <h3 className="font-bold text-slate-900 text-sm mb-3">Related resources</h3>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/insights/dpdp-exposure-assessment" className="text-indigo-700 hover:underline">
-                    DPDP exposure assessment →
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/regulatory-hub/eu-ai-act-in-scope-and-timeline" className="text-indigo-700 hover:underline">
-                    EU AI Act timeline →
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/insights/nist-ai-rmf-starter-profile" className="text-indigo-700 hover:underline">
-                    NIST AI RMF starter profile →
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/regulatory-hub" className="text-indigo-700 hover:underline">
-                    All regulatory terms →
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Service */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
-              <h3 className="font-bold text-slate-900 text-sm mb-2">CRM and revenue operations</h3>
-              <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-                Most DPDP exposure sits in the systems that hold customer records. We help mid-market teams
-                work out what personal data they hold, where it lives and which system has to change.
-              </p>
-              <Link
-                href="/services/crm-and-revenue-operations"
-                className="block text-xs font-semibold text-indigo-600 hover:underline"
-              >
-                View CRM and revenue operations →
-              </Link>
-            </div>
-          </div>
+          {/* Standard sidebar, src/lib/page-sidebars.ts (11 December 2026). */}
+          <PageSidebar route="/regulatory-hub/dpdp-in-scope-and-timeline" />
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -33,6 +34,9 @@ export default function Page() {
         imageAlt="Double materiality and ESRS mapping"
       />
 
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route="/regulatory-hub/csrd-double-materiality-and-esrs-mapping">
+
       <section className="py-20 bg-white">
         <div className="max-w-5xl mx-auto px-6">
           <h2 className="text-2xl font-semibold">Convert materiality into an operating system</h2>
@@ -53,6 +57,7 @@ export default function Page() {
           </div>
         </div>
       </section>
+      </ContentWithSidebar>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
     </div>

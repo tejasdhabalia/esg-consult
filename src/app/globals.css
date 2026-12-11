@@ -14,3 +14,36 @@ body {
   background-color: var(--color-bg);
   color: var(--color-primary);
 }
+/*
+  ContentWithSidebar (src/components/ContentWithSidebar.tsx). Full-width
+  bands placed inside the two-thirds column lose their band background and
+  their inner container's width and side padding, so every section lines up
+  on the same left edge. Agreed with Tejas 11 December 2026.
+*/
+.with-sidebar-main > section:not(.keep-band) {
+  padding-top: 0;
+  padding-bottom: 0;
+  background: transparent;
+}
+/* A dark band in the middle of the content keeps its colour as a panel. */
+.with-sidebar-main > section.keep-band {
+  padding: 2.5rem 2rem;
+  border-radius: 1rem;
+}
+.with-sidebar-main > section + section {
+  margin-top: 4rem;
+}
+.with-sidebar-main > section > div {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Four-column card grids are too narrow beside the sidebar: show two. */
+@media (min-width: 768px) {
+  .with-sidebar-main .md\:grid-cols-4,
+  .with-sidebar-main .lg\:grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

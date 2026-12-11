@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -92,6 +93,9 @@ export default function RevenueAnalyticsPage() {
         imageAlt="Revenue analytics and executive dashboard measurement for B2B and B2C organisations"
       />
 
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route="/services/crm-and-revenue-operations/revenue-analytics">
+
       <section className="py-24 bg-white">
         <div className="max-w-5xl mx-auto px-6">
           <h2 className="text-3xl font-semibold">When metrics are disputed, execution slows down</h2>
@@ -140,6 +144,7 @@ export default function RevenueAnalyticsPage() {
           </div>
         </div>
       </section>
+      </ContentWithSidebar>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />

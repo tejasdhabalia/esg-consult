@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -129,6 +130,9 @@ export default function BRSRAdvisoryPage() {
         imageAlt="BRSR reporting and governance theme"
       />
 
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route="/services/esg-advisory/brsr-advisory">
+
       <section className="py-24 bg-white">
         <div className="max-w-5xl mx-auto px-6">
           <h2 className="text-3xl font-semibold">BRSR becomes manageable when ownership and evidence are clear</h2>
@@ -256,6 +260,7 @@ export default function BRSRAdvisoryPage() {
           </div>
         </div>
       </section>
+      </ContentWithSidebar>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />

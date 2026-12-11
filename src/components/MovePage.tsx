@@ -2,6 +2,7 @@ import Link from "next/link";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import ArticleByline from "@/components/ArticleByline";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { articleSchema } from "@/lib/article-schema";
 import type { Author } from "@/lib/authors";
 
@@ -21,6 +22,10 @@ import type { Author } from "@/lib/authors";
  *   the client's software, except storefronts and interfaces, with the
  *   disclosure on the commerce and integration pages.
  * - The breadcrumb shows "Moves", not "Migrations", agreed 30 October 2026.
+ *
+ * Layout: situation, breaks and steps sit in the two-thirds column with the
+ * standard sidebar (src/lib/page-sidebars.ts), as insight articles do.
+ * Agreed 11 December 2026.
  */
 
 /**
@@ -215,6 +220,7 @@ export default function MovePage(props: MovePageProps) {
         </section>
       )}
 
+      <ContentWithSidebar route={route}>
       {/* SITUATION */}
       {restSituation.length > 0 && (
         <section className="py-20">
@@ -231,7 +237,7 @@ export default function MovePage(props: MovePageProps) {
       {/* WHAT BREAKS */}
       <section className="py-20 bg-slate-50">
         <div className="max-w-6xl mx-auto px-6">
-          <h2 className="text-3xl font-semibold text-slate-900 max-w-3xl">{breaksHeading}</h2>
+          <h2 className="text-3xl font-semibold text-slate-900">{breaksHeading}</h2>
           <div className="grid md:grid-cols-2 gap-6 mt-10">
             {breaks.map((item) => (
               <div key={item.title} className="rounded-2xl border border-slate-200 bg-white p-6">
@@ -294,6 +300,8 @@ export default function MovePage(props: MovePageProps) {
           </div>
         </div>
       </section>
+
+      </ContentWithSidebar>
 
       {/* WEEK 1 */}
       <section className="py-20 bg-slate-900 text-white">

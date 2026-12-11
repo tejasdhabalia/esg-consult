@@ -4,6 +4,7 @@ import PageHero from "@/components/PageHero";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import RelatedResources, { type RelatedResource } from "@/components/RelatedResources";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 
 export type ServiceScopeItem = {
   title: string;
@@ -85,6 +86,12 @@ export type ServiceLinePageProps = {
   callouts?: PairCalloutProps[];
 };
 
+/*
+  Layout, agreed with Tejas 11 December 2026: problem, scope, deliverables,
+  engagement, related resources and FAQs sit in the two-thirds column with
+  the standard sidebar (src/lib/page-sidebars.ts, no author card on service
+  pages). The dark offer band follows, full width.
+*/
 export default function ServiceLinePage({
   route,
   label,
@@ -162,6 +169,7 @@ export default function ServiceLinePage({
         imageAlt={heroImageAlt}
       />
 
+      <ContentWithSidebar route={route}>
       {/* THE PROBLEM */}
       <section className="py-24 bg-white">
         <div className="max-w-6xl mx-auto px-6">
@@ -264,7 +272,7 @@ export default function ServiceLinePage({
               {engagement.intro}
             </p>
 
-            <div className="grid md:grid-cols-4 gap-6 mt-12">
+            <div className="grid md:grid-cols-2 gap-6 mt-12">
               {engagement.phases.map((phase) => (
                 <div
                   key={phase.period}
@@ -318,6 +326,31 @@ export default function ServiceLinePage({
         </section>
       )}
 
+      {/* RELATED RESOURCES */}
+      {relatedResources && relatedResources.length > 0 && (
+        <RelatedResources resources={relatedResources} />
+      )}
+
+      {/* FAQs */}
+      <section className="py-24 bg-white">
+        <div className="max-w-6xl mx-auto px-6">
+          <h2 className="text-3xl font-semibold">FAQs</h2>
+
+          <div className="mt-12 grid gap-6">
+            {faqs.map((faq) => (
+              <details key={faq.question} className="bg-slate-50 border rounded-2xl p-6">
+                <summary className="cursor-pointer font-semibold text-slate-900">
+                  {faq.question}
+                </summary>
+                <div className="mt-3 text-sm text-slate-600 leading-relaxed">{faq.answer}</div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      </ContentWithSidebar>
+
       {/* ENTRY OFFER CTA. Every ServiceLinePage is a technology page, so this
           carries the technology offer. If a non-technology page ever adopts
           this component, make the offer a prop. */}
@@ -345,29 +378,6 @@ export default function ServiceLinePage({
                 {site.positioning.independenceShort}
               </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* RELATED RESOURCES */}
-      {relatedResources && relatedResources.length > 0 && (
-        <RelatedResources resources={relatedResources} />
-      )}
-
-      {/* FAQs */}
-      <section className="py-24 bg-white">
-        <div className="max-w-6xl mx-auto px-6">
-          <h2 className="text-3xl font-semibold">FAQs</h2>
-
-          <div className="mt-12 grid gap-6">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="bg-slate-50 border rounded-2xl p-6">
-                <summary className="cursor-pointer font-semibold text-slate-900">
-                  {faq.question}
-                </summary>
-                <div className="mt-3 text-sm text-slate-600 leading-relaxed">{faq.answer}</div>
-              </details>
-            ))}
           </div>
         </div>
       </section>

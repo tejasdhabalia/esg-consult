@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import ContentWithSidebar from "@/components/ContentWithSidebar";
 import { site } from "@/lib/site";
 import { absUrl } from "@/lib/url";
 import type { ESGServiceConfig } from "@/lib/esgServiceConfigs";
@@ -62,6 +63,9 @@ export default function ESGServicePage({ config }: Props) {
         imageAlt={config.heroAlt}
       />
 
+      {/* Two-thirds column with the standard sidebar, 11 December 2026. */}
+      <ContentWithSidebar route={route}>
+
       <section className="py-24 bg-white">
         <div className="max-w-5xl mx-auto px-6">
           <h2 className="text-3xl font-semibold">{config.introHeading}</h2>
@@ -106,7 +110,7 @@ export default function ESGServicePage({ config }: Props) {
           <h2 className="text-3xl font-semibold">Where this service is most valuable</h2>
           <p className="mt-4 text-slate-600 max-w-4xl">{config.bestFitIntro}</p>
 
-          <div className="grid md:grid-cols-3 gap-8 mt-12">
+          <div className="grid md:grid-cols-2 gap-8 mt-12">
             {config.bestFit.map((item) => (
               <div key={item.title} className="bg-slate-50 border rounded-2xl p-8">
                 <div className="font-semibold text-slate-900">{item.title}</div>
@@ -117,12 +121,12 @@ export default function ESGServicePage({ config }: Props) {
         </div>
       </section>
 
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="keep-band py-24 bg-slate-900 text-white">
         <div className="max-w-6xl mx-auto px-6">
           <h2 className="text-3xl font-semibold">How we work</h2>
           <p className="mt-4 text-slate-300 max-w-4xl">{config.workflowIntro}</p>
 
-          <div className="grid md:grid-cols-4 gap-8 mt-12">
+          <div className="grid md:grid-cols-2 gap-8 mt-12">
             {config.workflow.map((item) => (
               <div key={item.title} className="bg-slate-800 border border-slate-700 rounded-2xl p-8">
                 <div className="font-semibold text-emerald-400">{item.title}</div>
@@ -165,6 +169,7 @@ export default function ESGServicePage({ config }: Props) {
           </div>
         </div>
       </section>
+      </ContentWithSidebar>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
