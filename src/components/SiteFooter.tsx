@@ -56,6 +56,11 @@ export default function SiteFooter() {
               )
             )}
             <li className="pt-1">
+              <Link href="/migrations" className="hover:text-white">
+                Moves we plan
+              </Link>
+            </li>
+            <li>
               <Link href="/services" className="hover:text-white">
                 All services
               </Link>
